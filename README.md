@@ -52,3 +52,7 @@ all three tabs.
 npm run build    # outputs to dist/
 npm run preview  # serve the production build
 ```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
