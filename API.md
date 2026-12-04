@@ -6,7 +6,8 @@ Service name: `prayer-times-api` (Rust / Axum).
 
 - Default base URL: `http://127.0.0.1:3000`
 - Configurable via the `PORT` env var.
-- All routes are served under the configured origin — no `/v1` prefix.
+- All API routes are served under the configured origin with an `/api/v1`
+  prefix. `/health` is unversioned.
 - CORS is fully permissive (`Access-Control-Allow-Origin: *`, all methods & headers),
   so the UI can call the API directly from the browser without a proxy.
 - No authentication, no rate limiting, no pagination.
@@ -24,7 +25,7 @@ All success/error responses are JSON. Successful responses use:
   "request": {
     "date": "<resolved date>",
     "coordinates": [<lat>, <lng>],
-    "method": "<method used>",       // omitted on /api/qibla
+    "method": "<method used>",       // omitted on /api/v1/qibla
     "timezone": <timezone used>      // omitted if not provided (qibla always omits)
   }
 }
@@ -101,9 +102,9 @@ Defaults & fallback behavior the UI should be aware of:
 
 - If `method` is omitted → **`mwl`** is used.
 - If `method` is an **unrecognized string** → the server returns **400** with
-  the standard error envelope. Validate against `/api/methods` before sending a
+  the standard error envelope. Validate against `/api/v1/methods` before sending a
   request.
-- Note: `/api/methods` reports `"default": "isna"`, but the actual server
+- Note: `/api/v1/methods` reports `"default": "isna"`, but the actual server
   default when `method` is omitted is `mwl`.
 - Timezone: omitted `timezone` defaults to `0.0` (UTC offset in hours,
   fractional allowed). Times are given relative to this offset, so a UI must
@@ -126,7 +127,7 @@ Health check. No parameters.
 }
 ```
 
-### 3.2 `GET /api/methods`
+### 3.2 `GET /api/v1/methods`
 
 Returns the method catalog for populating dropdowns.
 
@@ -164,7 +165,7 @@ UI tips:
 - `categories` is useful for grouping the dropdown. `tehran` and `jafari`
   are distinct presets.
 
-### 3.3 `GET /api/prayer-times`
+### 3.3 `GET /api/v1/prayer-times`
 
 Prayer times for a single date.
 
@@ -175,14 +176,14 @@ Query params:
 | `lat` | float | yes | — | −90..90, else 400 |
 | `lng` | float | yes | — | −180..180, else 400 |
 | `date` | `YYYY-MM-DD` | no | today (server-local) | |
-| `method` | string | no | `mwl` | must exist in `/api/methods`, else 400 |
+| `method` | string | no | `mwl` | must exist in `/api/v1/methods`, else 400 |
 | `timezone` | float | no | `0.0` | UTC offset hours, fractional (e.g. `5.5`, `-7`) |
 | `school` | integer | no | `0` | Asr juristic school: `0` = Shafi, `1` = Hanafi; other values 400 |
 
 Example:
 
 ```http
-GET /api/prayer-times?lat=41.0082&lng=28.9784&method=turkey&timezone=3&date=2026-10-19&school=0
+GET /api/v1/prayer-times?lat=41.0082&lng=28.9784&method=turkey&timezone=3&date=2026-10-19&school=0
 ```
 
 Response (`data` = all nine canonical times):
@@ -212,7 +213,7 @@ Response (`data` = all nine canonical times):
 
 Field order for tables: `imsak, fajr, sunrise, dhuhr, asr, sunset, maghrib, isha, midnight`.
 
-### 3.4 `GET /api/prayer-times/range`
+### 3.4 `GET /api/v1/prayer-times/range`
 
 Prayer times over an inclusive date range. **GET with query params**
 (not a JSON body, despite the README).
@@ -225,7 +226,7 @@ Query params:
 | `lng` | float | yes | — | −180..180 |
 | `start_date` | `YYYY-MM-DD` | yes | — | |
 | `end_date` | `YYYY-MM-DD` | yes | — | must be ≥ `start_date`, else **422** |
-| `method` | string | no | `mwl` | must exist in `/api/methods`, else 400 |
+| `method` | string | no | `mwl` | must exist in `/api/v1/methods`, else 400 |
 | `timezone` | float | no | `0.0` | |
 | `school` | integer | no | `0` | Asr juristic school: `0` = Shafi, `1` = Hanafi |
 
@@ -236,7 +237,7 @@ response).
 Example:
 
 ```http
-GET /api/prayer-times/range?lat=40.7128&lng=-74.0060&start_date=2026-10-01&end_date=2026-10-03&method=isna&timezone=-4
+GET /api/v1/prayer-times/range?lat=40.7128&lng=-74.0060&start_date=2026-10-01&end_date=2026-10-03&method=isna&timezone=-4
 ```
 
 Response:
@@ -271,7 +272,7 @@ Differences from the single-date response:
 - `request.method` / `request.timezone` echo the **raw input** (may be `null`
   if omitted, no fallback applied).
 
-### 3.5 `GET /api/qibla`
+### 3.5 `GET /api/v1/qibla`
 
 Qibla direction, magnetic-compass bearing, and distance from a location.
 
@@ -290,7 +291,7 @@ Query params:
 Example:
 
 ```http
-GET /api/qibla?latitude=41.0082&longitude=28.9784&altitude_m=100&date=2026-10-19
+GET /api/v1/qibla?latitude=41.0082&longitude=28.9784&altitude_m=100&date=2026-10-19
 ```
 
 Response:

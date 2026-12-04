@@ -1,5 +1,5 @@
 /**
- * Cached method catalog (from GET /api/methods), used to populate the
+ * Cached method catalog (from GET /api/v1/methods), used to populate the
  * method dropdown. Falls back to a built-in list from the API spec if the
  * server is unreachable.
  * NOTE: runes ($state) are injected by the svelte compiler here.

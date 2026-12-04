@@ -12,7 +12,7 @@ A Svelte 5 + Vite client for the Prayer Times API (see `API.md`).
 - **Qibla tab** — animated compass pointing to the True bearing, plus magnetic
   bearing, declination, cardinal direction and Kaaba distance. The date picker
   is constrained to the WMM model window (2020-01-01 … 2029-12-31).
-- **Method catalog** — populated from `GET /api/methods`, grouped by the
+- **Method catalog** — populated from `GET /api/v1/methods`, grouped by the
   server-reported categories, with a built-in fallback list that matches the
   spec when the API is unreachable.
 - **Location** — manual lat/lng entry (validated against the API limits) or
@@ -35,7 +35,8 @@ npm run dev      # http://localhost:5173
 ```
 
 The UI talks to `http://127.0.0.1:3000` directly (CORS is permissive in the
-API). To point it elsewhere, set `VITE_API_BASE`:
+API) using the versioned `/api/v1` routes. To point it elsewhere, set
+`VITE_API_BASE`:
 
 ```sh
 echo 'VITE_API_BASE=http://192.168.1.10:3000' > .env.local

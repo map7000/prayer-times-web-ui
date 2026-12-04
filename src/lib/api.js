@@ -42,7 +42,7 @@ async function request(path) {
   throw await toError(res, text)
 }
 
-/** Like request(), but for endpoints that return raw JSON (no envelope): /health, /api/methods. */
+/** Like request(), but for endpoints that return raw JSON (no envelope): /health, /api/v1/methods. */
 async function rawRequest(path) {
   let res
   try {
@@ -86,12 +86,12 @@ export function getHealth() {
   return rawRequest(`${API_BASE}/health`)
 }
 
-/** GET /api/methods — { methods, default, categories, usage_note } (raw JSON). */
+/** GET /api/v1/methods — { methods, default, categories, usage_note } (raw JSON). */
 export function getMethods() {
-  return rawRequest(`${API_BASE}/api/methods`)
+  return rawRequest(`${API_BASE}/api/v1/methods`)
 }
 
-/** GET /api/prayer-times — prayer times for a single date. */
+/** GET /api/v1/prayer-times — prayer times for a single date. */
 export function getPrayerTimes({ lat, lng, date, method, timezone = 0 }) {
   const params = new URLSearchParams({
     lat: String(lat),
@@ -101,10 +101,10 @@ export function getPrayerTimes({ lat, lng, date, method, timezone = 0 }) {
   if (method) params.set('method', method)
   if (timezone !== undefined && timezone !== null && timezone !== '')
     params.set('timezone', String(timezone))
-  return request(`${API_BASE}/api/prayer-times?${params}`)
+  return request(`${API_BASE}/api/v1/prayer-times?${params}`)
 }
 
-/** GET /api/prayer-times/range — inclusive date range. */
+/** GET /api/v1/prayer-times/range — inclusive date range. */
 export function getPrayerTimesRange({
   lat,
   lng,
@@ -122,10 +122,10 @@ export function getPrayerTimesRange({
   if (method) params.set('method', method)
   if (timezone !== undefined && timezone !== null && timezone !== '')
     params.set('timezone', String(timezone))
-  return request(`${API_BASE}/api/prayer-times/range?${params}`)
+  return request(`${API_BASE}/api/v1/prayer-times/range?${params}`)
 }
 
-/** GET /api/qibla — compass bearing + distance to the Kaaba. */
+/** GET /api/v1/qibla — compass bearing + distance to the Kaaba. */
 export function getQibla({ latitude, longitude, altitudeM = 0, date }) {
   const params = new URLSearchParams({
     latitude: String(latitude),
@@ -134,5 +134,5 @@ export function getQibla({ latitude, longitude, altitudeM = 0, date }) {
   if (altitudeM !== undefined && altitudeM !== null && altitudeM !== '')
     params.set('altitude_m', String(altitudeM))
   if (date) params.set('date', date)
-  return request(`${API_BASE}/api/qibla?${params}`)
+  return request(`${API_BASE}/api/v1/qibla?${params}`)
 }
